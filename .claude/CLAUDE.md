@@ -40,7 +40,7 @@ version numbers here; they only go stale.
   a new enum needs no declaration at all, and never `@Enumerated` (ArchUnit-enforced)
 - **Physical names**: never `@Table`/`@Column`/`@JoinColumn`/`@AttributeOverride` in the domain ring — column names
   come from `_infrastructure/persistence/ValueObjectAwareImplicitNamingStrategy` plus Spring Boot's default
-  physical strategy (`CamelCaseToUnderscoresNamingStrategy`), which snake-cases them (ArchUnit-enforced)
+  physical strategy (`PhysicalNamingStrategySnakeCaseImpl`), which snake-cases them (ArchUnit-enforced)
 
 ## Framework behavioral notes (correct common knowledge-cutoff errors)
 
@@ -49,6 +49,8 @@ version numbers here; they only go stale.
 - Test annotations moved: `@DataJpaTest` in `org.springframework.boot.data.jpa.test.autoconfigure`
 - Hibernate 7 has **no** global "enums as string" setting (`hibernate.type.prefer_native_enum_types` only picks a
   *native* enum SQL type once the style is already `STRING`), hence the `TypeContributor`
+- Spring Boot 4.2 defaults the physical naming strategy to Hibernate's `PhysicalNamingStrategySnakeCaseImpl`;
+  `CamelCaseToUnderscoresNamingStrategy` is deprecated for removal - don't reference it
 - Starter renames: `spring-boot-starter-webmvc`, `spring-boot-starter-security-oauth2-client`
 
 ## Architecture Rules

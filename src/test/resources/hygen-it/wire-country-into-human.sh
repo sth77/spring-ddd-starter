@@ -15,11 +15,15 @@ MIGRATION=$(ls src/main/resources/db/migration/*__create_human.sql)
 TEST_DATA=src/test/java/com/example/app/world/WorldTestData.java
 AGGREGATE_TEST=src/test/java/com/example/app/world/HumanTest.java
 
+# The anchors have LF line endings, whereas a Windows checkout with core.autocrlf generates CRLF files - so match on
+# LF and restore the file's own line endings afterwards.
 patch() {
     local file=$1
     export ANCHOR=$2 REPLACEMENT=$3
     perl -0777 -i -pe 'BEGIN { $n = 0 }
+                       $crlf = s/\r\n/\n/g;
                        $n += s/\Q$ENV{ANCHOR}\E/$ENV{REPLACEMENT}/;
+                       s/\n/\r\n/g if $crlf;
                        END { exit 9 unless $n }' "$file" ||
         { printf 'ERROR: anchor not found in %s:\n%s\n' "$file" "$ANCHOR" >&2; exit 1; }
 }

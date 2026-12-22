@@ -184,7 +184,7 @@ As a result, aggregates carry no persistence annotations: the schema follows fro
 `domainRingShouldNotNameSchemaObjects` rule in `ArchitectureTests` keeps it that way — it fails the build if a type
 in the domain ring names a table or column (`@Table`, `@Column`, `@JoinColumn`, `@AttributeOverride`, ...), in that
 package or any below it. The usual temptation is a SQL keyword collision such as an `order` attribute; solve that by
-overriding Spring Boot's default physical naming strategy (`CamelCaseToUnderscoresNamingStrategy`, which is what
+overriding Spring Boot's default physical naming strategy (`PhysicalNamingStrategySnakeCaseImpl`, which is what
 snake-cases the names the implicit strategy above produces), by enabling `hibernate.auto_quote_keyword`, or in
 `META-INF/orm.xml` — not by annotating the model.
 

@@ -6,7 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import lombok.val;
-import org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy;
+import org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl;
 import org.hibernate.boot.model.naming.Identifier;
 import org.hibernate.boot.model.naming.ImplicitBasicColumnNameSource;
 import org.hibernate.boot.model.relational.Database;
@@ -20,12 +20,12 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Pins the {@link ValueObjectAwareImplicitNamingStrategy} naming matrix, independent of any schema.
- * The strategy produces the implicit identifier; the physical {@link CamelCaseToUnderscoresNamingStrategy}
+ * The strategy produces the implicit identifier; the physical {@link PhysicalNamingStrategySnakeCaseImpl}
  * then snake-cases it. Both are composed so assertions are the exact column names that land in the database.
  */
 class ValueObjectAwareImplicitNamingStrategyTest {
 
-    private static final CamelCaseToUnderscoresNamingStrategy PHYSICAL = new CamelCaseToUnderscoresNamingStrategy();
+    private static final PhysicalNamingStrategySnakeCaseImpl PHYSICAL = new PhysicalNamingStrategySnakeCaseImpl();
 
     private final ValueObjectAwareImplicitNamingStrategy strategy = new ValueObjectAwareImplicitNamingStrategy();
     private MetadataBuildingContext buildingContext;

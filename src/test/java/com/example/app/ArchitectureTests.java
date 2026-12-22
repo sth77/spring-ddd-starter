@@ -214,7 +214,7 @@ class ArchitectureTests {
                                 .formatted(annotated.getDescription(), annotation.getSimpleName())))
                 .toList();
         assertThat(violations).as("violations - resolve a keyword collision by overriding Spring Boot's default"
-                + " PhysicalNamingStrategy (CamelCaseToUnderscoresNamingStrategy), by enabling"
+                + " PhysicalNamingStrategy (PhysicalNamingStrategySnakeCaseImpl), by enabling"
                 + " hibernate.auto_quote_keyword, or in META-INF/orm.xml instead").isEmpty();
     }
 

@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.0</version>
+        <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.example</groupId>
@@ -26,15 +26,15 @@
     </developers>
     <properties>
         <java.version>25</java.version>
-        <spring-modulith.version>2.1.0</spring-modulith.version>
-        <bytebuddy.version>1.18.11</bytebuddy.version>
+        <spring-modulith.version>2.2.0</spring-modulith.version>
+        <bytebuddy.version>1.18.17</bytebuddy.version>
         <validation-api.version>3.1.1</validation-api.version>
-        <jmolecules-bom.version>2025.0.2</jmolecules-bom.version>
-        <springdoc-openapi.version>3.1.0</springdoc-openapi.version>
-        <archunit.version>1.5.0</archunit.version>
-        <errorprone.version>2.50.0</errorprone.version>
-        <nullaway.version>0.13.8</nullaway.version>
-        <spotless.version>3.9.0</spotless.version>
+        <jmolecules-bom.version>2026.0.0</jmolecules-bom.version>
+        <springdoc-openapi.version>3.2.1</springdoc-openapi.version>
+        <archunit.version>1.5.1</archunit.version>
+        <errorprone.version>2.53.0</errorprone.version>
+        <nullaway.version>0.14.4</nullaway.version>
+        <spotless.version>3.12.0</spotless.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -249,7 +249,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.15.0</version>
+                <version>3.16.0</version>
                 <configuration>
                     <source>${java.version}</source>
                     <target>${java.version}</target>
@@ -389,9 +389,9 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>exec-maven-plugin</artifactId>
-                        <version>3.6.3</version>
+                        <version>3.8.0</version>
                         <executions>
-                            <!-- Safety check: fail if uncommitted changes in src/ -->
+                            <!-- Safety check: fail if uncommitted changes in src/ (no double quotes: exec breaks them on Windows) -->
                             <execution>
                                 <id>check-no-uncommitted-changes</id>
                                 <phase>pre-integration-test</phase>
@@ -400,7 +400,7 @@
                                     <executable>bash</executable>
                                     <arguments>
                                         <argument>-c</argument>
-                                        <argument>if [ -n "$(git status --porcelain src/)" ]; then echo "ERROR: Uncommitted changes detected in src/. The hygen-it profile will clean src/ after tests. Please commit or stash your changes first." &gt;&amp;2; exit 1; fi</argument>
+                                        <argument>if git status --porcelain src/ | grep -q .; then echo 'ERROR: Uncommitted changes detected in src/. The hygen-it profile will clean src/ after tests. Please commit or stash your changes first.' &gt;&amp;2; exit 1; fi</argument>
                                     </arguments>
                                 </configuration>
                             </execution>
