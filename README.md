@@ -538,7 +538,7 @@ Command parameters use Jakarta Bean Validation (`@Valid`, `@NotNull`) for input 
 
 ### Domain Exception Handling
 
-Domain exceptions extending `DomainException` are automatically mapped to appropriate HTTP responses by `DomainExceptionHandler`. This provides consistent error handling for domain rule violations.
+Domain exceptions extending `DomainException` are automatically mapped to appropriate HTTP responses by `DomainExceptionHandler`. This provides consistent error handling for domain rule violations. A version conflict that outlasts the retries of its unit of work answers 409 Conflict, so the client can reload and try again.
 
 ### Code formatting
 
