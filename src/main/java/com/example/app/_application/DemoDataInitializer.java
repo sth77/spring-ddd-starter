@@ -64,17 +64,13 @@ public class DemoDataInitializer {
                 .map(samples::save)
                 .toList();
 
-        val sample2 = sampleData.get(1);
-        sample2.update(UpdateSample.builder()
-                .name(sample2.getName())
+        // change an aggregate through doWith: it loads and saves in one transaction, never a stale copy
+        samples.doWith(sampleData.get(1).getId(), sample -> sample.update(UpdateSample.builder()
+                .name(sample.getName())
                 .description("Updated description of sample 2")
                 .city(cities.findByPostalCode(POSTAL_CODE2).orElseThrow())
-                .build());
-        samples.save(sample2);
-
-        val sample3 = sampleData.get(2);
-        sample3.publish(PublishSample.create());
-        samples.save(sample3);
+                .build()));
+        samples.doWith(sampleData.get(2).getId(), sample -> sample.publish(PublishSample.create()));
     }
 
     private void initCities() {
