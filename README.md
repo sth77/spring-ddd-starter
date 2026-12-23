@@ -135,6 +135,7 @@ unconventional prefix "_":
     model/                                Basic domain types (Command, AbstractAggregate, exceptions, ...)
     web/                                  Shared web helpers (SecuredAggregateCommands, ProjectionLinks, ...)
     events/                               Helpers to work with domain events (@RetryableApplicationModuleListener)
+    transaction/                          Units of work: transactions and their retry (@Retriable)
   [feature1]/                           Root package of a feature
     [Aggregate1].java                     An aggregate, here with name "Sample"
     [Aggregate1]Command.java              Commands to change the aggregate
@@ -158,6 +159,31 @@ The one exception is their base class `AbstractAggregate`, which carries the `@M
 that optimistic locking needs, so that no aggregate has to. The version field carries the JPA `@Version`: Hibernate
 ignores Spring Data's annotation of the same name. Saving a copy that another transaction changed since it was
 loaded therefore fails with `ObjectOptimisticLockingFailureException`. The initial schema is created through Flyway.
+
+### Transactions and retries
+
+The application ring owns transactions and their retry (`common.transaction`), so application services need no
+annotations for either:
+
+- Every public method of a Spring bean in the application ring runs in a `REQUIRED` transaction, unless it declares
+  its own `@Transactional`. Only deviations (read-only, `REQUIRES_NEW`, `NOT_SUPPORTED`) are annotated.
+- The call that begins a transaction is a **unit of work**: such a method, a `REQUIRES_NEW` method, or a
+  repository's `doWith` called outside a transaction. A version conflict, also one raised at commit, is retried in
+  a new transaction on freshly read aggregates, by default 3 times 50 ms apart. A call that joins a running
+  transaction is never retried itself, so nested calls do not multiply retries; a unit of work re-reads what it
+  changes and must be safe to run again.
+- `@Retriable` changes the policy (`includes`, `excludes`, `maxRetries`, `delay`, `multiplier`, `maxDelay`,
+  `jitter`), or switches the retry off with `maxRetries = 0` for a method whose side effects a rollback does not
+  undo, such as storing a file. `@RetryableApplicationModuleListener` builds on it.
+- A unit of work that gives up on a thread serving no web request (an event listener, a runner), and outside an
+  enclosing transaction, logs a one-line error for an operator; the failure itself travels on with its stack. A web
+  request logs the give-up at debug, since its client gets the answer.
+- Spring's resilience annotations are not activated (no `@EnableResilientMethods`), so `@Retryable` and
+  `@ConcurrencyLimit` would do nothing. ArchUnit enforces the rest: `retriesUseRetriable` (no Spring resilience
+  annotations), `applicationServicesAreProxyable` (a final application-ring component would get no transaction or
+  retry through its proxy, and a final method would run on the proxy itself, whose fields are null),
+  `transactionalEventListenersLeaveTheCompletedTransaction` (a plain `@TransactionalEventListener` would join the
+  transaction that has just completed and lose its changes) and `appAndWebPackagesDeclareTheirRing`.
 
 Schema changes follow a **migration-per-change** convention: the initial schema lives in `V0001__initial_schema.sql`,
 and every subsequent change is a *new* versioned file, never an edit to an already-applied one. Accordingly, the

@@ -44,7 +44,8 @@ version numbers here; they only go stale.
 
 ## Framework behavioral notes (correct common knowledge-cutoff errors)
 
-- Uses native `@Retryable` from `org.springframework.resilience.annotation`
+- Spring's resilience annotations (`@Retryable`, `@ConcurrencyLimit`) are not activated: units of work retry
+  through `@Retriable` (`common.transaction`), and ArchUnit forbids the Spring ones
 - Jackson 3: Package changed from `com.fasterxml.jackson` to `tools.jackson`
 - Test annotations moved: `@DataJpaTest` in `org.springframework.boot.data.jpa.test.autoconfigure`
 - Hibernate 7 has **no** global "enums as string" setting (`hibernate.type.prefer_native_enum_types` only picks a

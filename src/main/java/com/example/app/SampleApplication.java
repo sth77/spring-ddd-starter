@@ -6,12 +6,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.hateoas.config.EnableHypermediaSupport;
 import org.springframework.modulith.Modulith;
-import org.springframework.resilience.annotation.EnableResilientMethods;
 import org.springframework.scheduling.annotation.EnableAsync;
 
-@Modulith
+@Modulith(sharedModules = "common") // the shared kernel, also the units of work, in every module test
 @EnableAsync
-@EnableResilientMethods
 @EnableHypermediaSupport(type = HAL)
 @ConfigurationPropertiesScan
 public class SampleApplication {
